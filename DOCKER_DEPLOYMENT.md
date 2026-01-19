@@ -110,8 +110,8 @@ chmod +x scripts/docker-*.sh
 ./scripts/docker-logs.sh mcp-frontend
 
 # Or directly
-docker-compose logs -f
-docker-compose logs -f mcp-server
+docker compose logs -f
+docker compose logs -f mcp-server
 ```
 
 ### Stop Services
@@ -119,16 +119,16 @@ docker-compose logs -f mcp-server
 ./scripts/docker-stop.sh
 
 # Or directly
-docker-compose down
+docker compose down
 ```
 
 ### Restart Services
 ```bash
-docker-compose restart
+docker compose restart
 
 # Restart specific service
-docker-compose restart mcp-server
-docker-compose restart mcp-frontend
+docker compose restart mcp-server
+docker compose restart mcp-frontend
 ```
 
 ### Rebuild After Code Changes
@@ -136,15 +136,15 @@ docker-compose restart mcp-frontend
 ./scripts/docker-rebuild.sh
 
 # Or rebuild and restart
-docker-compose build && docker-compose up -d
+docker compose build && docker compose up -d
 ```
 
 ### Check Status
 ```bash
-docker-compose ps
+docker compose ps
 
 # Detailed container info
-docker-compose ps -a
+docker compose ps -a
 ```
 
 ---
@@ -182,7 +182,7 @@ chmod 644 ssl/cert.crt
 chmod 600 ssl/cert.key
 
 # Restart frontend to use new certificates
-docker-compose restart mcp-frontend
+docker compose restart mcp-frontend
 ```
 
 ---
@@ -229,15 +229,15 @@ curl -X POST http://localhost:8000/query/nl \
 lsof -i :8000
 lsof -i :8443
 
-# Stop the process or change port in docker-compose.yml
+# Stop the process or change port in docker compose.yml
 ```
 
 ### Container Won't Start
 
 **Check logs**:
 ```bash
-docker-compose logs mcp-server
-docker-compose logs mcp-frontend
+docker compose logs mcp-server
+docker compose logs mcp-frontend
 ```
 
 **Common issues**:
@@ -271,10 +271,10 @@ cat .env | grep WAZUH
 curl http://localhost:8000/health
 
 # Check frontend logs
-docker-compose logs mcp-frontend
+docker compose logs mcp-frontend
 
 # Restart services
-docker-compose restart
+docker compose restart
 ```
 
 ### SSL Certificate Warning
@@ -321,16 +321,16 @@ LOG_LEVEL=INFO
 git pull
 
 # Rebuild and restart
-docker-compose build mcp-server
-docker-compose up -d mcp-server
+docker compose build mcp-server
+docker compose up -d mcp-server
 ```
 
 ### Update Frontend
 ```bash
 # Make frontend changes
 # Then rebuild
-docker-compose build mcp-frontend
-docker-compose up -d mcp-frontend
+docker compose build mcp-frontend
+docker compose up -d mcp-frontend
 ```
 
 ---
@@ -364,7 +364,7 @@ Before deploying to production:
 
 If you encounter issues:
 
-1. Check logs: `docker-compose logs -f`
+1. Check logs: `docker compose logs -f`
 2. Verify configuration: `cat .env`
 3. Test connectivity: `curl http://localhost:8000/health`
 4. Check Wazuh status: `docker ps | grep wazuh`

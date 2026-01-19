@@ -3,14 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wazuh MCP Operator Console</title>
+    <title>Log-Manthan</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>🛡️ Wazuh MCP Operator Console</h1>
-            <p class="subtitle">Natural Language Security Operations</p>
+            <div class="header-content">
+                <div>
+                    <h1>🛡️ Log-Manthan</h1>
+                    <p class="subtitle">Natural Language Security Operations</p>
+                </div>
+                <button id="postureCheckBtn" class="posture-check-btn" title="Check MCP Server Health & Security">
+                    <span class="btn-icon">🔍</span>
+                    <span>Check Posture</span>
+                </button>
+            </div>
         </header>
 
         <div class="main-content">
@@ -35,21 +43,197 @@
             <div class="query-section">
                 <!-- Natural Language Query Input -->
                 <div class="query-input-container" id="nlQueryContainer">
-                    <h3>Ask in Natural Language (AI will choose the right pipeline)</h3>
-                    <div class="examples">
-                        <span class="example-label">Examples:</span>
-                        <span class="example-chip" data-query="Show me all agents">All agents</span>
-                        <span class="example-chip" data-query="Show me critical alerts from today">Critical today</span>
-                        <span class="example-chip" data-query="SSH login failures from last hour">SSH failures</span>
-                        <span class="example-chip" data-query="Show me brute force attempts">Brute force</span>
-                        <span class="example-chip" data-query="Windows failed logins">Windows failures</span>
-                        <span class="example-chip" data-query="File modifications today">File changes</span>
+                        <h3>🔍 Quick Security Queries</h3>
+                    <p class="query-subtitle">Select a predefined query to run instantly</p>
+                    
+                    <!-- Query Categories -->
+                    <div class="query-categories">
+                        <!-- Category 1: Real-Time Threats -->
+                        <div class="query-category">
+                            <div class="category-header" data-category="threats">
+                                <span class="category-icon">🚨</span>
+                                <span class="category-title">Real-Time Threats</span>
+                                <span class="category-toggle">▼</span>
+                            </div>
+                            <div class="category-content" data-category-content="threats">
+                                <button class="query-btn" data-query="Show me critical alerts">
+                                    <span class="query-icon">🔴</span>
+                                    <span class="query-text">Critical alerts</span>
+                                </button>
+                                <button class="query-btn" data-query="Show me all high severity alerts">
+                                    <span class="query-icon">🟠</span>
+                                    <span class="query-text">High severity alerts</span>
+                                </button>
+                                <button class="query-btn" data-query="What are the security incidents?">
+                                    <span class="query-icon">⚡</span>
+                                    <span class="query-text">Security incidents</span>
+                                </button>
+                                <button class="query-btn" data-query="Show me alerts with severity level 12 or higher">
+                                    <span class="query-icon">🔥</span>
+                                    <span class="query-text">Severity 12+</span>
+                                </button>
+                                <button class="query-btn" data-query="Display active threats">
+                                    <span class="query-icon">⚠️</span>
+                                    <span class="query-text">Active threats</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Category 2: Authentication & Access -->
+                        <div class="query-category">
+                            <div class="category-header" data-category="auth">
+                                <span class="category-icon">🔐</span>
+                                <span class="category-title">Authentication & Access</span>
+                                <span class="category-toggle">▼</span>
+                            </div>
+                            <div class="category-content" data-category-content="auth">
+                                <button class="query-btn" data-query="Show me failed login attempts">
+                                    <span class="query-icon">❌</span>
+                                    <span class="query-text">Failed login attempts</span>
+                                </button>
+                                <button class="query-btn" data-query="Show me all SSH authentication failures">
+                                    <span class="query-icon">🔑</span>
+                                    <span class="query-text">SSH authentication failures</span>
+                                </button>
+                                <button class="query-btn" data-query="Which users have failed logins?">
+                                    <span class="query-icon">👤</span>
+                                    <span class="query-text">Users with failed logins</span>
+                                </button>
+                                <button class="query-btn" data-query="Display brute force attack attempts">
+                                    <span class="query-icon">💥</span>
+                                    <span class="query-text">Brute force attempts</span>
+                                </button>
+                                <button class="query-btn" data-query="Show me privilege escalation attempts">
+                                    <span class="query-icon">⬆️</span>
+                                    <span class="query-text">Privilege escalation</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Category 3: Network Activity -->
+                        <div class="query-category">
+                            <div class="category-header" data-category="network">
+                                <span class="category-icon">🌐</span>
+                                <span class="category-title">Network Activity</span>
+                                <span class="category-toggle">▼</span>
+                            </div>
+                            <div class="category-content" data-category-content="network">
+                                <button class="query-btn" data-query="What are the top source IPs in alerts?">
+                                    <span class="query-icon">📊</span>
+                                    <span class="query-text">Top source IPs</span>
+                                </button>
+                                <button class="query-btn" data-query="Show me port scanning attempts">
+                                    <span class="query-icon">🔎</span>
+                                    <span class="query-text">Port scanning attempts</span>
+                                </button>
+                                <button class="query-btn" data-query="Display firewall blocks">
+                                    <span class="query-icon">🛡️</span>
+                                    <span class="query-text">Firewall blocks</span>
+                                </button>
+                                <button class="query-btn" data-query="Show me outbound connections to suspicious IPs">
+                                    <span class="query-icon">🌍</span>
+                                    <span class="query-text">Suspicious outbound connections</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Category 4: System Integrity -->
+                        <div class="query-category">
+                            <div class="category-header" data-category="integrity">
+                                <span class="category-icon">🖥️</span>
+                                <span class="category-title">System Integrity</span>
+                                <span class="category-toggle">▼</span>
+                            </div>
+                            <div class="category-content" data-category-content="integrity">
+                                <button class="query-btn" data-query="Show me file modifications">
+                                    <span class="query-icon">📄</span>
+                                    <span class="query-text">File modifications</span>
+                                </button>
+                                <button class="query-btn" data-query="Show me registry modifications on Windows hosts">
+                                    <span class="query-icon">📝</span>
+                                    <span class="query-text">Windows registry changes</span>
+                                </button>
+                                <button class="query-btn" data-query="Display unauthorized configuration changes">
+                                    <span class="query-icon">⚙️</span>
+                                    <span class="query-text">Unauthorized config changes</span>
+                                </button>
+                                <button class="query-btn" data-query="Show me new processes started">
+                                    <span class="query-icon">⚡</span>
+                                    <span class="query-text">New processes</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Category 5: Agent Health & Overview -->
+                        <div class="query-category">
+                            <div class="category-header" data-category="agents">
+                                <span class="category-icon">📊</span>
+                                <span class="category-title">Agent Health & Overview</span>
+                                <span class="category-toggle">▼</span>
+                            </div>
+                            <div class="category-content" data-category-content="agents">
+                                <button class="query-btn" data-query="Show me all agents and their status">
+                                    <span class="query-icon">📋</span>
+                                    <span class="query-text">All agents and status</span>
+                                </button>
+                                <button class="query-btn" data-query="Which agents are offline or disconnected?">
+                                    <span class="query-icon">🔴</span>
+                                    <span class="query-text">Offline/disconnected agents</span>
+                                </button>
+                                <button class="query-btn" data-query="Show me agents with the most alerts">
+                                    <span class="query-icon">📈</span>
+                                    <span class="query-text">Top agents by alerts</span>
+                                </button>
+                                <button class="query-btn" data-query="What are the top 10 most triggered rules?">
+                                    <span class="query-icon">🎯</span>
+                                    <span class="query-text">Top 10 triggered rules</span>
+                                </button>
+                                <button class="query-btn" data-query="Display agent coverage by operating system">
+                                    <span class="query-icon">💻</span>
+                                    <span class="query-text">Agent OS distribution</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    <textarea 
-                        id="queryInput" 
-                        placeholder="e.g., Show me all active agents OR Get critical alerts from the last hour"
-                        rows="3"
-                    ></textarea>
+
+                    <!-- Query Filters -->
+                    <div class="query-filters">
+                        <h3>🎛️ Query Filters</h3>
+                        <div class="filters-grid">
+                            <div class="filter-group">
+                                <label for="timeRange">
+                                    <span class="filter-icon">⏱️</span>
+                                    Time Range
+                                </label>
+                                <select id="timeRange" class="filter-select">
+                                    <option value="now-1h">Last Hour</option>
+                                    <option value="now-6h">Last 6 Hours</option>
+                                    <option value="now-12h">Last 12 Hours</option>
+                                    <option value="now-24h" selected>Last 24 Hours</option>
+                                    <option value="now-2d">Last 2 Days</option>
+                                    <option value="now-7d">Last 7 Days</option>
+                                    <option value="now-30d">Last 30 Days</option>
+                                    <option value="now-90d">Last 90 Days</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-group">
+                                <label for="resultLimit">
+                                    <span class="filter-icon">📊</span>
+                                    Result Limit
+                                </label>
+                                <input 
+                                    type="number" 
+                                    id="resultLimit" 
+                                    class="filter-input"
+                                    min="1" 
+                                    max="10000" 
+                                    value="50"
+                                    placeholder="Max results (1-10000)"
+                                >
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- DSL Query Input -->
@@ -147,6 +331,22 @@
                 Powered by GPT-4o | Wazuh SIEM
             </div>
         </footer>
+    </div>
+
+    <!-- Posture Check Modal -->
+    <div id="postureModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔍 MCP Server Posture Check</h2>
+                <button class="modal-close" id="closePostureModal">&times;</button>
+            </div>
+            <div class="modal-body" id="postureResults">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Checking server posture...</p>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="app.js"></script>

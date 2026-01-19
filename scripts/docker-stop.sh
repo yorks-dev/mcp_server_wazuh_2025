@@ -1,7 +1,7 @@
 #!/bin/bash
 
 echo "🛑 Stopping Wazuh MCP Server..."
-docker-compose down
+docker compose down
 
 echo ""
 echo "✅ Services stopped"

@@ -72,7 +72,7 @@ password = os.getenv("WAZUH_API_PASSWORD")  # Read from environment
 ### 6. Configuration Files
 
 **Tracked in Git:**
-- `docker-compose.yml` - Uses environment variable substitution
+- `docker compose.yml` - Uses environment variable substitution
 - `.env.example` - Safe template with placeholders
 - Source code - No hardcoded secrets
 

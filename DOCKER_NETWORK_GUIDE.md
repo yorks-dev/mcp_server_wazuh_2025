@@ -45,7 +45,7 @@ docker network ls
 
 ### 2. Update Configuration (If Needed)
 
-If your Wazuh network has a different name, update `docker-compose.yml`:
+If your Wazuh network has a different name, update `docker compose.yml`:
 
 ```yaml
 networks:
@@ -131,7 +131,7 @@ docker exec wazuh-mcp-server curl -k https://wazuh.indexer:9200
 ### View Container Status
 
 ```bash
-docker-compose ps
+docker compose ps
 
 # All containers should be "Up" and "healthy"
 ```
@@ -183,7 +183,7 @@ docker network create wazuh
 
 # Option 2: Use your existing Wazuh network name
 docker network ls
-# Update docker-compose.yml with the correct name
+# Update docker compose.yml with the correct name
 ```
 
 ### Port Already in Use
@@ -197,9 +197,9 @@ lsof -i :8000
 lsof -i :8443
 
 # Option 1: Stop the service
-docker-compose down
+docker compose down
 
-# Option 2: Change ports in docker-compose.yml
+# Option 2: Change ports in docker compose.yml
 ports:
   - "8001:8000"  # Use different external port
 ```
@@ -267,7 +267,7 @@ mcp-server (FastAPI)
 If your Wazuh uses a different network name:
 
 ```yaml
-# docker-compose.yml
+# docker compose.yml
 networks:
   my-custom-wazuh-network:
     external: true
@@ -294,12 +294,12 @@ WAZUH_API_HOST=https://your-actual-wazuh-manager-name
 OPENSEARCH_HOST=https://your-actual-indexer-name:9200
 ```
 
-### Adding to Existing docker-compose
+### Adding to Existing docker compose
 
-Instead of separate docker-compose.yml, you can add to your Wazuh compose file:
+Instead of separate docker compose.yml, you can add to your Wazuh compose file:
 
 ```yaml
-# In your existing wazuh docker-compose.yml
+# In your existing wazuh docker compose.yml
 services:
   # ... existing wazuh services ...
   
@@ -327,7 +327,7 @@ services:
 After deployment, verify:
 
 - [ ] `docker network inspect wazuh` shows all containers
-- [ ] `docker-compose ps` shows all containers as "healthy"
+- [ ] `docker compose ps` shows all containers as "healthy"
 - [ ] `curl http://localhost:8000/health` returns healthy status
 - [ ] `docker exec wazuh-mcp-server curl -k https://wazuh.manager:55000` succeeds
 - [ ] Frontend accessible at https://localhost:8443

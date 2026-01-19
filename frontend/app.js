@@ -6,6 +6,7 @@ const API_BASE_URL = window.location.hostname === 'localhost' && window.location
 // State
 let currentPipeline = 'nl';
 let lastQueryResult = null;
+let selectedQuery = null;  // Track the currently selected query
 
 // Markdown to HTML converter (simple implementation)
 function markdownToHtml(markdown) {
@@ -69,6 +70,10 @@ const tabPanes = document.querySelectorAll('.tab-pane');
 const exampleChips = document.querySelectorAll('.example-chip');
 const loadDslTemplate = document.getElementById('loadDslTemplate');
 const routingInfo = document.getElementById('routingInfo');
+const postureCheckBtn = document.getElementById('postureCheckBtn');
+const postureModal = document.getElementById('postureModal');
+const closePostureModal = document.getElementById('closePostureModal');
+const postureResults = document.getElementById('postureResults');
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
@@ -92,7 +97,48 @@ function setupEventListeners() {
     // Clear button
     clearBtn.addEventListener('click', clearAll);
 
-    // Example chips
+    // Posture check button
+    if (postureCheckBtn) {
+        postureCheckBtn.addEventListener('click', checkPosture);
+    }
+
+    // Close posture modal
+    if (closePostureModal) {
+        closePostureModal.addEventListener('click', () => {
+            postureModal.classList.add('hidden');
+        });
+    }
+
+    // Close modal when clicking outside
+    if (postureModal) {
+        postureModal.addEventListener('click', (e) => {
+            if (e.target === postureModal) {
+                postureModal.classList.add('hidden');
+            }
+        });
+    }
+
+    // Category collapsible headers
+    const categoryHeaders = document.querySelectorAll('.category-header');
+    categoryHeaders.forEach(header => {
+        header.addEventListener('click', () => {
+            const category = header.dataset.category;
+            toggleCategory(category);
+        });
+    });
+
+    // Query buttons - select query instead of executing immediately
+    const queryBtns = document.querySelectorAll('.query-btn');
+    queryBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const query = btn.dataset.query;
+            if (query) {
+                selectQuery(query, btn);
+            }
+        });
+    });
+
+    // Example chips (if they still exist)
     exampleChips.forEach(chip => {
         chip.addEventListener('click', () => {
             const query = chip.dataset.query;
@@ -103,41 +149,43 @@ function setupEventListeners() {
     });
 
     // Load DSL template
-    loadDslTemplate.addEventListener('click', () => {
-        const template = {
-            "index": "wazuh-alerts-*",
-            "query": {
-                "bool": {
-                    "must": [
-                        {
-                            "range": {
-                                "timestamp": {
-                                    "gte": "now-24h",
-                                    "lte": "now"
+    if (loadDslTemplate) {
+        loadDslTemplate.addEventListener('click', () => {
+            const template = {
+                "index": "wazuh-alerts-*",
+                "query": {
+                    "bool": {
+                        "must": [
+                            {
+                                "range": {
+                                    "timestamp": {
+                                        "gte": "now-24h",
+                                        "lte": "now"
+                                    }
+                                }
+                            },
+                            {
+                                "range": {
+                                    "rule.level": {
+                                        "gte": 8
+                                    }
                                 }
                             }
-                        },
-                        {
-                            "range": {
-                                "rule.level": {
-                                    "gte": 8
-                                }
-                            }
-                        }
-                    ]
-                }
-            },
-            "size": 50,
-            "sort": [
-                {
-                    "timestamp": {
-                        "order": "desc"
+                        ]
                     }
-                }
-            ]
-        };
-        dslInput.value = JSON.stringify(template, null, 2);
-    });
+                },
+                "size": 50,
+                "sort": [
+                    {
+                        "timestamp": {
+                            "order": "desc"
+                        }
+                    }
+                ]
+            };
+            dslInput.value = JSON.stringify(template, null, 2);
+        });
+    }
 
     // Tab switching
     tabBtns.forEach(btn => {
@@ -147,13 +195,98 @@ function setupEventListeners() {
         });
     });
 
-    // Enter key to execute
-    queryInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            executeQuery();
+    // Enter key to execute (only if queryInput exists)
+    if (queryInput) {
+        queryInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                executeQuery();
+            }
+        });
+    }
+}
+
+// Select a query (don't execute yet)
+function selectQuery(queryText, buttonElement) {
+    selectedQuery = queryText;
+    
+    // Remove 'selected' class from all query buttons
+    const allQueryBtns = document.querySelectorAll('.query-btn');
+    allQueryBtns.forEach(btn => btn.classList.remove('selected'));
+    
+    // Add 'selected' class to the clicked button
+    if (buttonElement) {
+        buttonElement.classList.add('selected');
+    }
+    
+    // Update visual feedback
+    console.log('Selected query:', queryText);
+}
+
+// Toggle category expansion
+function toggleCategory(categoryName) {
+    const content = document.querySelector(`[data-category-content="${categoryName}"]`);
+    const header = document.querySelector(`[data-category="${categoryName}"]`);
+    const toggle = header.querySelector('.category-toggle');
+    
+    if (content.classList.contains('expanded')) {
+        content.classList.remove('expanded');
+        toggle.textContent = '▼';
+    } else {
+        content.classList.add('expanded');
+        toggle.textContent = '▲';
+    }
+}
+
+// Execute query with specific text
+async function executeQueryWithText(queryText) {
+    // Set the query text (for display purposes)
+    if (queryInput) {
+        queryInput.value = queryText;
+    }
+    
+    const startTime = Date.now();
+
+    // Hide previous results
+    hideAllStates();
+    loadingState.classList.remove('hidden');
+    loadingState.style.display = 'flex';
+
+    try {
+        // Get filter values
+        const timeRange = document.getElementById('timeRange').value;
+        const resultLimit = parseInt(document.getElementById('resultLimit').value) || 50;
+
+        // Always use NL endpoint for predefined queries
+        const response = await fetch(`${API_BASE_URL}/query/nl`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ 
+                query: queryText,
+                time_range: timeRange,
+                limit: resultLimit
+            })
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.detail || 'Query failed');
         }
-    });
+
+        const data = await response.json();
+        lastQueryResult = data;
+
+        const endTime = Date.now();
+        const duration = ((endTime - startTime) / 1000).toFixed(2);
+
+        displayResults(data, duration);
+
+    } catch (error) {
+        console.error('Query execution failed:', error);
+        showError(error.message);
+    }
 }
 
 // Select pipeline
@@ -199,17 +332,34 @@ async function executeQuery() {
 
         if (currentPipeline === 'nl') {
             // Natural Language query with intelligent routing
-            const query = queryInput.value.trim();
-            if (!query) {
-                throw new Error('Please enter a query');
+            // Use selectedQuery if available, otherwise use input field
+            let query;
+            if (selectedQuery) {
+                query = selectedQuery;
+            } else if (queryInput) {
+                query = queryInput.value.trim();
+            } else {
+                query = '';
             }
+            
+            if (!query) {
+                throw new Error('Please select or enter a query');
+            }
+
+            // Get filter values
+            const timeRange = document.getElementById('timeRange').value;
+            const resultLimit = parseInt(document.getElementById('resultLimit').value) || 50;
 
             response = await fetch(`${API_BASE_URL}/query/nl`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ query }),
+                body: JSON.stringify({ 
+                    query,
+                    time_range: timeRange,
+                    limit: resultLimit
+                }),
             });
 
         } else if (currentPipeline === 'dsl') {
@@ -586,4 +736,83 @@ async function checkServerStatus() {
 
     // Check again in 5 seconds
     setTimeout(checkServerStatus, 5000);
+}
+
+// Check MCP Server Posture
+async function checkPosture() {
+    // Show modal
+    postureModal.classList.remove('hidden');
+    
+    // Reset to loading state
+    postureResults.innerHTML = `
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Checking server posture...</p>
+        </div>
+    `;
+    
+    try {
+        const response = await fetch(`${API_BASE_URL}/health`);
+        const data = await response.json();
+        
+        // Display results
+        const timestamp = new Date(data.timestamp).toLocaleString();
+        
+        let statusHtml = `
+            <div class="posture-section">
+                <h3>🖥️ Server Status</h3>
+                <div class="posture-item ${data.mcp_server === 'running' ? 'success' : 'error'}">
+                    <span class="posture-label">MCP Server:</span>
+                    <span class="posture-value">
+                        ${data.mcp_server === 'running' ? '✅ Running' : '❌ Stopped'}
+                    </span>
+                </div>
+                <div class="posture-item">
+                    <span class="posture-label">Checked At:</span>
+                    <span class="posture-value">${timestamp}</span>
+                </div>
+            </div>
+
+            <div class="posture-section">
+                <h3>🔌 Connectivity</h3>
+                <div class="posture-item ${data.wazuh_api ? 'success' : 'error'}">
+                    <span class="posture-label">Wazuh Manager API:</span>
+                    <span class="posture-value">
+                        ${data.wazuh_api ? '✅ Connected' : '❌ Unreachable'}
+                    </span>
+                </div>
+                <div class="posture-item ${data.wazuh_indexer ? 'success' : 'error'}">
+                    <span class="posture-label">Wazuh Indexer:</span>
+                    <span class="posture-value">
+                        ${data.wazuh_indexer ? '✅ Connected' : '❌ Unreachable'}
+                    </span>
+                </div>
+            </div>
+
+            <div class="posture-summary ${data.wazuh_api && data.wazuh_indexer && data.mcp_server === 'running' ? 'healthy' : 'degraded'}">
+                ${data.wazuh_api && data.wazuh_indexer && data.mcp_server === 'running' 
+                    ? '✅ Overall Status: Healthy' 
+                    : '⚠️ Overall Status: Degraded - Some components unreachable'}
+            </div>
+        `;
+        
+        postureResults.innerHTML = statusHtml;
+        
+    } catch (error) {
+        postureResults.innerHTML = `
+            <div class="posture-error">
+                <span class="error-icon">❌</span>
+                <h3>Posture Check Failed</h3>
+                <p>Unable to connect to MCP server: ${error.message}</p>
+                <div class="error-details">
+                    <p><strong>Possible causes:</strong></p>
+                    <ul>
+                        <li>Backend server is not running</li>
+                        <li>Network connectivity issues</li>
+                        <li>Incorrect API_BASE_URL configuration</li>
+                    </ul>
+                </div>
+            </div>
+        `;
+    }
 }

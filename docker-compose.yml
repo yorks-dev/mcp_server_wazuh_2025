@@ -37,7 +37,7 @@ services:
       # Logging
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     networks:
-      - ${WAZUH_NETWORK:-multi-node_default}
+      - multi-node_default
     volumes:
       - ./logs:/app/logs
     healthcheck:
@@ -58,7 +58,7 @@ services:
       - "8080:80"      # HTTP (redirects to HTTPS)
       - "8443:443"     # HTTPS (avoids conflict with Wazuh Dashboard on 443)
     networks:
-      - ${WAZUH_NETWORK:-multi-node_default}
+      - multi-node_default
     depends_on:
       - mcp-server
     volumes:
@@ -71,13 +71,12 @@ services:
       timeout: 10s
       retries: 3
 
-# Join the existing Wazuh Docker network (configurable via WAZUH_NETWORK env var)
-# Default: multi-node_default
-# Find your network: docker network ls
+# Create internal network for MCP containers
+# Frontend and backend communicate via this network
+# Backend connects to remote Wazuh via external IP addresses
 networks:
   multi-node_default:
     external: true
-    name: ${WAZUH_NETWORK:-multi-node_default}
 
 volumes:
   logs:

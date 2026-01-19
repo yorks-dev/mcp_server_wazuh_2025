@@ -273,8 +273,9 @@ async def query_natural_language_unified(data: dict):
     1. Pure NL: "Show me failed logins" → GPT routes & executes
     2. Hybrid NL+DSL: "Analyze this query: {DSL}" → GPT provides insights on DSL results
     3. GPT automatically routes to appropriate pipeline
+    4. Optional time_range and limit parameters from frontend filters
     
-    Example: {"query": "Show me all agents"}
+    Example: {"query": "Show me all agents", "time_range": "now-24h", "limit": 100}
     """
     from .llm_client import route_query, parse_simple_query, parse_query_to_plan, format_results
     import re
@@ -282,6 +283,9 @@ async def query_natural_language_unified(data: dict):
     import time
     
     query = data.get("query", "").strip()
+    time_range = data.get("time_range")  # e.g., "now-24h", "now-7d"
+    result_limit = data.get("limit")  # e.g., 50, 100
+    
     if not query:
         raise HTTPException(status_code=400, detail="Query cannot be empty")
     
@@ -439,6 +443,20 @@ async def query_natural_language_unified(data: dict):
             parse_start = time.time()
             parsed_plan = await parse_query_to_plan(query, wazuh_client)
             parse_time = time.time() - parse_start
+            
+            # Override with frontend filter values if provided
+            if time_range:
+                logging.info(f"Overriding time range with frontend filter: {time_range}")
+                parsed_plan["time"] = {
+                    "from": time_range,
+                    "to": "now",
+                    "timezone": "UTC"
+                }
+            
+            if result_limit is not None:
+                logging.info(f"Overriding result limit with frontend filter: {result_limit}")
+                parsed_plan["limit"] = int(result_limit)
+            
             logging.info(f"Advanced query plan (parse took {parse_time:.2f}s): {parsed_plan}")
             
             # Create WazuhSearchPlan from parsed data

@@ -36,7 +36,7 @@ if ! docker network ls | grep -q "wazuh"; then
     echo ""
     echo "📝 Note: If your Wazuh uses a different network name:"
     echo "   1. Run: docker network ls"
-    echo "   2. Update docker-compose.yml networks section"
+    echo "   2. Update docker compose.yml networks section"
     echo "   3. Common names: wazuh-docker_default, wazuh_default"
 fi
 
@@ -82,11 +82,11 @@ mkdir -p logs
 # Build and start services
 echo ""
 echo "📦 Building Docker images..."
-docker-compose build
+docker compose build
 
 echo ""
 echo "🔄 Starting services..."
-docker-compose up -d
+docker compose up -d
 
 # Wait for services to be healthy
 echo ""
@@ -96,7 +96,7 @@ sleep 10
 # Check container status
 echo ""
 echo "📊 Container Status:"
-docker-compose ps
+docker compose ps
 
 echo ""
 echo "🏥 Checking service health..."
@@ -110,7 +110,7 @@ if curl -s http://localhost:8000/health > /dev/null 2>&1; then
     curl -s http://localhost:8000/health | jq '.' || true
 else
     echo "❌ API health check failed"
-    echo "📝 Check logs: docker-compose logs mcp-server"
+    echo "📝 Check logs: docker compose logs mcp-server"
 fi
 
 # Test Wazuh connectivity from inside container
@@ -139,7 +139,7 @@ if curl -k -s https://localhost:8443/ > /dev/null 2>&1; then
     echo "✅ Frontend is accessible"
 else
     echo "❌ Frontend check failed"
-    echo "📝 Check logs: docker-compose logs mcp-frontend"
+    echo "📝 Check logs: docker compose logs mcp-frontend"
 fi
 
 echo ""
@@ -147,8 +147,8 @@ echo "╔═══════════════════════�
 echo "║                    ✅ Deployment Complete!                    ║"
 echo "╚══Check network:    docker network inspect wazuh"
 echo "   Test Wazuh:       docker exec wazuh-mcp-server curl -k https://wazuh.manager:55000"
-echo "   Stop services:    docker-compose down"
-echo "   Restart:          docker-compose restart"
+echo "   Stop services:    docker compose down"
+echo "   Restart:          docker compose restart"
 echo ""
 echo "🎉 Docker Network Deployment:"
 echo "   ✅ No SSH tunnels needed"
@@ -169,15 +169,15 @@ echo "   Using self-signed certificate. Browser will show security warning."
 echo "   Click 'Advanced' → 'Proceed to localhost' to continue."
 echo ""
 echo "📝 Useful Commands:"
-echo "   View logs:        docker-compose logs -f"
-echo "   View API logs:    docker-compose logs -f mcp-server"
-echo "   View web logs:    docker-compose logs -f mcp-frontend"
-echo "   Stop services:    docker-compose down"
-echo "   Restart:          docker-compose restart"
+echo "   View logs:        docker compose logs -f"
+echo "   View API logs:    docker compose logs -f mcp-server"
+echo "   View web logs:    docker compose logs -f mcp-frontend"
+echo "   Stop services:    docker compose down"
+echo "   Restart:          docker compose restart"
 echo ""
 echo "🔒 Production SSL:"
 echo "   Place your certificates in ssl/ directory:"
 echo "   - ssl/cert.crt (certificate + chain)"
 echo "   - ssl/cert.key (private key)"
-echo "   Then restart: docker-compose restart mcp-frontend"
+echo "   Then restart: docker compose restart mcp-frontend"
 echo ""

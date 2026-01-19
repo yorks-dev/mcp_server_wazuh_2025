@@ -150,7 +150,7 @@
   ./scripts/docker-deploy.sh
 
   # Custom network
-  WAZUH_NETWORK=my-wazuh-network docker-compose up -d
+  WAZUH_NETWORK=my-wazuh-network docker compose up -d
   ```
 
   **Features**:
@@ -167,7 +167,7 @@
   ```bash
   # Configure for each environment
   cp .env.prod .env
-  WAZUH_NETWORK=prod-wazuh_default docker-compose up -d
+  WAZUH_NETWORK=prod-wazuh_default docker compose up -d
   ```
 
   📖 **Documentation**: [DOCKER_NETWORK_GUIDE.md](DOCKER_NETWORK_GUIDE.md#scenario-3-multiple-wazuh-environments)
@@ -315,14 +315,6 @@ OPENSEARCH_PASS=your-indexer-password
 
 **Note**: Use Docker service names (e.g., `wazuh.manager`, `wazuh.indexer`) instead of localhost or IP addresses. Find your network name with `docker network ls`.
 
-  ## 🛡️ Security
-
-  - ✅ Index allowlist validation
-  - ✅ Time window limits (max 90 days)
-  - ✅ Filter validation
-  - ✅ SSH tunnel support
-  - ✅ No hardcoded credentials
-  - ✅ HTTPS support
 
   **⚠️ Production Checklist**: See [DOCUMENTATION.md](DOCUMENTATION.md#security) for hardening guide.
 

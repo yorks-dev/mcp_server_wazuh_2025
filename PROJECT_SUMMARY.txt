@@ -145,8 +145,8 @@
   View Logs       : ./scripts/docker-logs.sh
   Stop Containers : ./scripts/docker-stop.sh
   Rebuild         : ./scripts/docker-rebuild.sh
-  Check Status    : docker-compose ps
-  Run Tests       : docker-compose exec mcp-server python tests/test_queries.py
+  Check Status    : docker compose ps
+  Run Tests       : docker compose exec mcp-server python tests/test_queries.py
 
 ═══════════════════════════════════════════════════════════════════════════════
 

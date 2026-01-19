@@ -1,0 +1,1 @@
+cp docker-compose.yml.remote docker-compose.yml

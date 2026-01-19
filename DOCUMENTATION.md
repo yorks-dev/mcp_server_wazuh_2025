@@ -744,7 +744,7 @@ cat .env | grep WAZUH_NETWORK
 ./scripts/docker-logs.sh backend
 
 # Test connection from backend container
-docker-compose exec backend curl -k -u admin:password https://wazuh.indexer:9200/_cluster/health
+docker compose exec backend curl -k -u admin:password https://wazuh.indexer:9200/_cluster/health
 ```
 
 #### 2. OpenAI Rate Limit
@@ -955,8 +955,8 @@ opensearch-py==2.8.0      # OpenSearch client
 # View logs
 ./scripts/docker-logs.sh
 # Or specific container:
-docker-compose logs -f backend
-docker-compose logs -f frontend
+docker compose logs -f backend
+docker compose logs -f frontend
 
 # Stop containers
 ./scripts/docker-stop.sh
@@ -965,10 +965,10 @@ docker-compose logs -f frontend
 ./scripts/docker-rebuild.sh
 
 # Check container status
-docker-compose ps
+docker compose ps
 
 # Run tests (inside container)
-docker-compose exec backend python tests/test_queries.py
+docker compose exec backend python tests/test_queries.py
 ```
 
 ### Example DSL Queries

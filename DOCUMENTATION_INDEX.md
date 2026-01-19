@@ -86,7 +86,7 @@ This document provides a comprehensive index of all documentation for the Wazuh 
 2. **[DOCKER_DEPLOYMENT.md](DOCKER_DEPLOYMENT.md#troubleshooting)** - Deployment issues
 3. **[README.md](README.md#troubleshooting)** - Common problems
 4. **[DOCUMENTATION.md](DOCUMENTATION.md#troubleshooting)** - API/Backend issues
-5. Check logs: `docker-compose logs -f`
+5. Check logs: `docker compose logs -f`
 
 ### "I want to understand the architecture"
 

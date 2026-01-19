@@ -95,7 +95,7 @@ lsof -i :8080 2>/dev/null && echo "❌ Port 8080 in use" || echo "✅ Port 8080 
 lsof -i :8443 2>/dev/null && echo "❌ Port 8443 in use" || echo "✅ Port 8443 available"
 ```
 
-**If ports are in use**, you can change them in `docker-compose.yml`:
+**If ports are in use**, you can change them in `docker compose.yml`:
 
 ```yaml
 services:
@@ -130,16 +130,16 @@ This will:
 
 ```bash
 # Build images
-docker-compose build
+docker compose build
 
 # Start services
-docker-compose up -d
+docker compose up -d
 
 # Check status
-docker-compose ps
+docker compose ps
 
 # View logs
-docker-compose logs -f
+docker compose logs -f
 ```
 
 ---
@@ -149,7 +149,7 @@ docker-compose logs -f
 ### 1. Check Container Status
 
 ```bash
-docker-compose ps
+docker compose ps
 
 # Expected output:
 # NAME                STATUS              PORTS
@@ -239,7 +239,7 @@ Create separate `.env` files:
 
 # Deploy to specific environment:
 cp .env.prod .env
-docker-compose up -d
+docker compose up -d
 ```
 
 ### Scenario 4: Port Conflicts
@@ -247,7 +247,7 @@ docker-compose up -d
 **Ports already in use by other services**
 
 ```yaml
-# docker-compose.yml
+# docker compose.yml
 services:
   mcp-server:
     ports:
@@ -302,7 +302,7 @@ docker ps --format "{{.Names}}" | grep wazuh
 
 ```bash
 # Check logs
-docker-compose logs mcp-server
+docker compose logs mcp-server
 
 # Common issues:
 # 1. Missing environment variables → Check .env file
@@ -321,7 +321,7 @@ docker exec wazuh-mcp-frontend curl http://mcp-server:8000/health
 
 # If backend test works but frontend doesn't:
 # - Check nginx config
-# - Restart frontend: docker-compose restart mcp-frontend
+# - Restart frontend: docker compose restart mcp-frontend
 ```
 
 ---
@@ -333,19 +333,19 @@ docker exec wazuh-mcp-frontend curl http://mcp-server:8000/health
 | Network Name | `.env` → `WAZUH_NETWORK` | `multi-node_default` |
 | Manager Name | `.env` → `WAZUH_API_HOST` | `https://multi-node-wazuh.master-1` |
 | Indexer Name | `.env` → `WAZUH_INDEXER_HOST` | `https://multi-node-wazuh1.indexer-1` |
-| Ports | `docker-compose.yml` → `ports` | `8000`, `8080`, `8443` |
+| Ports | `docker compose.yml` → `ports` | `8000`, `8080`, `8443` |
 
 ### Quick Commands
 
 ```bash
 # Find network:  docker network ls
 # Find containers: docker ps --format "{{.Names}}"
-# Check config:  docker-compose config
+# Check config:  docker compose config
 # Deploy:        ./scripts/docker-deploy.sh
-# Stop:          docker-compose down
-# Logs:          docker-compose logs -f
-# Restart:       docker-compose restart
-# Rebuild:       docker-compose up -d --build
+# Stop:          docker compose down
+# Logs:          docker compose logs -f
+# Restart:       docker compose restart
+# Rebuild:       docker compose up -d --build
 ```
 
 ---
@@ -359,7 +359,7 @@ Before considering deployment complete:
 - [ ] `WAZUH_API_HOST` matches your manager container name
 - [ ] `WAZUH_INDEXER_HOST` matches your indexer container name
 - [ ] No port conflicts (8000, 8080, 8443)
-- [ ] `docker-compose ps` shows both containers as "healthy"
+- [ ] `docker compose ps` shows both containers as "healthy"
 - [ ] `curl http://localhost:8000/health` returns success
 - [ ] `docker network inspect <network>` shows all containers
 - [ ] Frontend accessible at `https://localhost:8443`

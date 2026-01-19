@@ -19,44 +19,44 @@
 
 🔧 DOCKER COMPOSE COMMANDS
 ───────────────────────────
-  docker-compose up -d              Start services
-  docker-compose down               Stop services
-  docker-compose ps                 Check status
-  docker-compose logs -f            View logs
-  docker-compose restart            Restart all
-  docker-compose build              Rebuild images
-  docker-compose exec mcp-server sh Enter container
+  docker compose up -d              Start services
+  docker compose down               Stop services
+  docker compose ps                 Check status
+  docker compose logs -f            View logs
+  docker compose restart            Restart all
+  docker compose build              Rebuild images
+  docker compose exec mcp-server sh Enter container
 
 📊 STATUS & HEALTH
 ──────────────────
-  docker-compose ps                 Container status
+  docker compose ps                 Container status
   curl localhost:8000/health        API health
   curl -k https://localhost:8443    Frontend check
 
 📝 LOGS
 ───────
-  docker-compose logs -f                    All logs
-  docker-compose logs -f mcp-server         API logs
-  docker-compose logs -f mcp-frontend       Web logs
-  docker-compose logs --tail=100 mcp-server Last 100 lines
+  docker compose logs -f                    All logs
+  docker compose logs -f mcp-server         API logs
+  docker compose logs -f mcp-frontend       Web logs
+  docker compose logs --tail=100 mcp-server Last 100 lines
 
 🔄 UPDATES
 ──────────
   # Update backend code
-  docker-compose build mcp-server
-  docker-compose up -d mcp-server
+  docker compose build mcp-server
+  docker compose up -d mcp-server
 
   # Update frontend
-  docker-compose build mcp-frontend
-  docker-compose up -d mcp-frontend
+  docker compose build mcp-frontend
+  docker compose up -d mcp-frontend
 
   # Update all
-  docker-compose build && docker-compose up -d
+  docker compose build && docker compose up -d
 
 🐛 TROUBLESHOOTING
 ──────────────────
   # Container won't start
-  docker-compose logs mcp-server
+  docker compose logs mcp-server
   
   # Check ports
   lsof -i :8000
@@ -66,10 +66,10 @@
   docker exec wazuh-mcp-server curl -k https://localhost:55000
   
   # Restart specific service
-  docker-compose restart mcp-server
+  docker compose restart mcp-server
   
   # Full reset
-  docker-compose down && docker-compose up -d
+  docker compose down && docker compose up -d
 
 🔒 SSL CERTIFICATES
 ───────────────────
@@ -77,12 +77,12 @@
   Production:   Place certs in ssl/ directory:
                 • ssl/cert.crt
                 • ssl/cert.key
-                Then: docker-compose restart mcp-frontend
+                Then: docker compose restart mcp-frontend
 
 📁 KEY FILES
 ────────────
   Dockerfile                  Backend image
-  docker-compose.yml          Multi-container config
+  docker compose.yml          Multi-container config
   .env                        Environment variables
   frontend/Dockerfile         Frontend image
   frontend/nginx.conf         Nginx configuration
@@ -134,6 +134,6 @@
   Stop:         ./scripts/docker-stop.sh
   Logs:         ./scripts/docker-logs.sh
   Rebuild:      ./scripts/docker-rebuild.sh
-  Status:       docker-compose ps
+  Status:       docker compose ps
 
 ═══════════════════════════════════════════════════════════════════
